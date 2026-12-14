@@ -13,7 +13,7 @@ pf-якоре, применяется системным демоном от roo
 ## Установка
 
 ```bash
-# 1. Скачать Fortress.app из Releases
+# 1. Скачать Fortress.app и поместить в Applications
 # 2. Снять карантин (один раз):
 xattr -d com.apple.quarantine Fortress.app
 # 3. Запустить (спросит пароль администратора):
