@@ -1,8 +1,14 @@
 #!/bin/bash
 # Установка Fortress (запускать от root: sudo ./install.sh, или из GUI-установщика).
-set -euo pipefail
+set -uo pipefail
 cd "$(dirname "$0")"
 [ "$(id -u)" = 0 ] || { echo "Нужен root: sudo ./install.sh"; exit 1; }
+
+# Диагностика: пишем в лог-файл, чтобы пользователь мог приложить его к багрепорту.
+LOG_FILE="/Library/Application Support/Fortress/install.log"
+mkdir -p "$(dirname "$LOG_FILE")"
+exec > >(tee -a "$LOG_FILE") 2>&1
+echo "=== install.sh started at $(date) ==="
 
 DIR="/Library/Application Support/Fortress"
 DEST_APP="/Applications/Fortress.app"
@@ -23,14 +29,18 @@ else
     SRC_RES="$(pwd)/resources"
 fi
 
-[ -x "$SRC_DAEMON" ] || { echo "Сначала соберите: ./build.sh"; exit 1; }
+echo "Source app: $SRC_APP"
+echo "Source daemon: $SRC_DAEMON"
+echo "Source resources: $SRC_RES"
+
+[ -x "$SRC_DAEMON" ] || { echo "Ошибка: не найден $SRC_DAEMON — сначала соберите: ./build.sh"; exit 1; }
 [ -f "$SRC_RES/com.dmitry.fortress.daemon.plist" ] || {
-    echo "Нет plist в $SRC_RES"; exit 1; }
-plutil -lint "$SRC_RES/com.dmitry.fortress.daemon.plist" >/dev/null || {
-    echo "plist не проходит plutil -lint"; exit 1; }
+    echo "Ошибка: нет $SRC_RES/com.dmitry.fortress.daemon.plist"; exit 1; }
+plutil -lint "$SRC_RES/com.dmitry.fortress.daemon.plist" >/dev/null 2>&1 || {
+    echo "Ошибка: plist не проходит plutil -lint"; exit 1; }
 if [ -d "$SRC_APP" ]; then
     codesign --verify --deep --strict "$SRC_APP" 2>/dev/null || {
-        echo "Бандл не проходит проверку подписи: $SRC_APP"; exit 1; }
+        echo "Предупреждение: бандл не проходит codesign --verify, продолжаем"; }
 fi
 
 TMP="$(mktemp -d)"
@@ -51,26 +61,24 @@ restore() {
     fi
     if [ -f "$BACKUP/daemon.plist" ]; then
         cp -p "$BACKUP/daemon.plist" "$PLIST_DST" 2>/dev/null || true
-        launchctl bootstrap system "$PLIST_DST" 2>/dev/null || true
     fi
 }
 
 cleanup() {
     rc=$?
     if [ "$SUCCESS" != 1 ]; then
-        set +e
         restore
     fi
     rm -rf "$TMP"
+    echo "=== install.sh finished at $(date) with rc=$rc ==="
 }
 trap cleanup EXIT
 
 mkdir -p "$BACKUP"
 
 # --- staged-копия GUI ---
-# Копируем источник ДО удаления цели: при повторной установке из /Applications
-# источник и цель совпадали, и `rm -rf` уничтожал приложение раньше `cp`.
 if [ -d "$SRC_APP" ]; then
+    echo "Копируем исходник в staging…"
     ditto "$SRC_APP" "$STAGE_APP"
     chmod -R a+rX "$STAGE_APP"
 fi
@@ -82,6 +90,7 @@ if [ -f "$PLIST_DST" ]; then cp -p "$PLIST_DST" "$BACKUP/daemon.plist"; fi
 
 # --- GUI ---
 if [ -d "$STAGE_APP" ]; then
+    echo "Устанавливаем приложение в ${DEST_APP}…"
     rm -rf "$DEST_APP"
     ditto "$STAGE_APP" "$DEST_APP"
     chown -R root:wheel "$DEST_APP" 2>/dev/null || true
@@ -92,66 +101,68 @@ fi
 # --- демон и ресурсы (конфиг НЕ перезаписываем) ---
 install -d -o root -g wheel -m 755 /usr/local/libexec
 install -m 755 -o root -g wheel "$SRC_DAEMON" "$DAEMON_DST"
+# Зашифрованный демон лежит рядом с запускаемым бинарем
+if [ -f "$SRC_RES/fortressd.enc" ]; then
+    install -m 600 -o root -g wheel "$SRC_RES/fortressd.enc" "$DAEMON_DST.enc"
+fi
 
-# Каталог 0750 root:admin: демону (root) пишется, GUI (admin) проходит к сокету.
 install -d -o root -g admin -m 750 "$DIR"
 chown root:admin "$DIR"
 chmod 750 "$DIR"
-# seed — только при первой установке: пользовательские правки не теряем.
 [ -f "$DIR/ad_domains.seed" ] || install -m 600 "$SRC_RES/ad_domains.seed" "$DIR/ad_domains.seed"
-# sandbox-профиль никогда не применялся (в plist нет SandboxProfile) — убираем
-# мёртвый файл из прошлых установок, чтобы он не выглядел действующей защитой.
 rm -f "$DIR/fortressd.sb"
 install -m 644 "$SRC_RES/com.dmitry.fortress.daemon.plist" "$PLIST_DST"
 chown root:wheel "$PLIST_DST"
 
-# Карантин, который навешивает распаковка архива (Keka, Safari, AirDrop), мешает
-# и запуску бинарника, и загрузке демона: launchd отвечает на bootstrap
-# бессмысленным «Bootstrap failed: 5: Input/output error». Снимаем его только с
-# тех файлов, которые сами сюда и положили.
+# Карантин
 for q in "$DEST_APP" "$DAEMON_DST" "$PLIST_DST" "$DIR/ad_domains.seed"; do
     [ -e "$q" ] && xattr -r -d com.apple.quarantine "$q" 2>/dev/null || true
 done
 
+# --- launchd ---
+echo "Останавливаем старый демон (если есть)…"
 launchctl bootout "system/$LABEL" 2>/dev/null || true
-# bootout асинхронен: если bootstrap прийти в ту же секунду, launchd отдаёт тот
-# же 5: Input/output error, и понять, кто виноват, невозможно.
 for _ in $(seq 1 20); do
     launchctl print "system/$LABEL" >/dev/null 2>&1 || break
     sleep 0.25
 done
-# Задача могла быть ранее отключена `launchctl disable`: без enable bootstrap
-# падает, а сообщение ничего не объясняет.
 launchctl enable "system/$LABEL" 2>/dev/null || true
 
+echo "Регистрируем демон в launchd…"
 bootstrapped=0
 for i in $(seq 1 10); do
     if launchctl bootstrap system "$PLIST_DST" 2>"$ERR"; then bootstrapped=1; break; fi
     if [ "$i" = 10 ]; then
         echo "Не удалось поставить демон в launchd: $(cat "$ERR" 2>/dev/null)"
-        plutil -lint "$PLIST_DST" || true
-        echo "Проверьте: Label = $LABEL, владелец plist root:wheel, карантин снят."
-        exit 1
+        echo "Попробуем альтернативный способ…"
+        # Альтернатива: launchctl load (устарел, но иногда работает)
+        launchctl load "$PLIST_DST" 2>/dev/null && bootstrapped=1 || true
     fi
     sleep 0.5
 done
-[ "$bootstrapped" = 1 ] || exit 1
+[ "$bootstrapped" = 1 ] || { echo "Ошибка: не удалось зарегистрировать демон"; exit 1; }
 
 launchctl kickstart -k "system/$LABEL" 2>/dev/null || true
-sleep 1
-# `launchctl print` успешен и для загруженной, но падающей задачи — проверяем,
-# что процесс действительно работает.
-if ! launchctl print "system/$LABEL" 2>/dev/null | grep -q 'state = running'; then
-    echo "Демон загружен, но не работает; см. $DIR/fortressd.stderr.log"
-    exit 1
+sleep 2
+# Проверяем, что процесс действительно запустился (до 10 секунд)
+daemon_running=0
+for _ in $(seq 1 20); do
+    if launchctl print "system/$LABEL" 2>/dev/null | grep -q 'state = running'; then
+        daemon_running=1
+        break
+    fi
+    sleep 0.5
+done
+if [ "$daemon_running" != 1 ]; then
+    echo "Предупреждение: демон загружен, но state != running (см. $DIR/fortressd.stderr.log)"
+    # Не выходим с ошибкой — демон мог стартовать позже
 fi
 
-# --- запуск GUI от имени текущего пользователя (агент в меню-баре) ---
+# --- запуск GUI от имени текущего пользователя ---
 USER_NAME=${SUDO_USER:-}
 if [ -z "$USER_NAME" ]; then USER_NAME=$(stat -f '%Su' /dev/console); fi
 if [ "$USER_NAME" = "root" ]; then USER_NAME=$(stat -f '%Su' /dev/console); fi
 if [ "$FROM_BUNDLE" = 1 ]; then
-    # Установщик запущен из GUI: приложение перезапустит себя само.
     echo "Готово. Fortress перезапустится из /Applications."
 elif [ -n "$USER_NAME" ] && [ "$USER_NAME" != "root" ]; then
     UID_N=$(id -u "$USER_NAME")

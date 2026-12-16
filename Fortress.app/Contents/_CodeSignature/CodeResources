@@ -8,10 +8,6 @@
 		<data>
 		50+mT41qVyA3m+T39expn9lYuqM=
 		</data>
-		<key>Resources/Fortress.enc</key>
-		<data>
-		s+CTp5yPxdDTPS2qj5JGbuDs1TA=
-		</data>
 		<key>Resources/ad_domains.seed</key>
 		<data>
 		L9FzMn3rZQWGjUs/tqtlu5r3lgE=
@@ -22,11 +18,11 @@
 		</data>
 		<key>Resources/fortressd.enc</key>
 		<data>
-		tGAMR7f03MS3fx0Lz1ex4TBJhJQ=
+		VwTuTrrBSVxFG2Yo1qtnB6e+C0o=
 		</data>
 		<key>Resources/install.sh</key>
 		<data>
-		e4m/x+qziPwjmJBMxbePXp3I940=
+		hm6Gr5KIIFZki7qIYrNyX6AUv3c=
 		</data>
 		<key>Resources/uninstall.sh</key>
 		<data>
@@ -39,23 +35,16 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			PWb2xghwR0vRJsWCs6hV2HUpHpc=
+			w2qe7kGYS3B7MCflnqiqBC7wYNE=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"3d66f6c60870474bd126c582b3a855d875291e97"</string>
+			<string>cdhash H"c36a9eee41984b707b3027e59ea8aa042ef060d1"</string>
 		</dict>
 		<key>Resources/AppIcon.icns</key>
 		<dict>
 			<key>hash2</key>
 			<data>
 			PXDtNz6TbQY1AANVdoHV97dTQ69DreSZjgrP3LsFFeE=
-			</data>
-		</dict>
-		<key>Resources/Fortress.enc</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			Ess+eyZgfVifaCCpgFFjszB7V1cb/pNnOAmgqRlaiWw=
 			</data>
 		</dict>
 		<key>Resources/ad_domains.seed</key>
@@ -76,14 +65,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			vfNrweFPYQrngjN5n1tyuFjhbtBtoRMpYhqq4ICrfRk=
+			Vaa2ff8/bDwWJPDJFHBqDRbFZxBvIdpwdph4X0QjLyg=
 			</data>
 		</dict>
 		<key>Resources/install.sh</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			dqa4FW8RjEm2ftg6UnwrWP65bW188fY7ob/vsPW6Kw8=
+			ZHfz+cXKdCCrG0RUr8VmCIIJEb/P8CfgoPYGsKINlvE=
 			</data>
 		</dict>
 		<key>Resources/uninstall.sh</key>
