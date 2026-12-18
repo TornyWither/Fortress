@@ -16,10 +16,6 @@
 		<data>
 		Go/XtBCsRz/UgqxV03rv/UjGEIg=
 		</data>
-		<key>Resources/fortressd.enc</key>
-		<data>
-		VwTuTrrBSVxFG2Yo1qtnB6e+C0o=
-		</data>
 		<key>Resources/install.sh</key>
 		<data>
 		hm6Gr5KIIFZki7qIYrNyX6AUv3c=
@@ -35,10 +31,10 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			w2qe7kGYS3B7MCflnqiqBC7wYNE=
+			isYf21ZErxOvaGeDVvfp+YpD4h4=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"c36a9eee41984b707b3027e59ea8aa042ef060d1"</string>
+			<string>cdhash H"8ac61fdb5644af13af68678356f7e9f98a43e21e"</string>
 		</dict>
 		<key>Resources/AppIcon.icns</key>
 		<dict>
@@ -59,13 +55,6 @@
 			<key>hash2</key>
 			<data>
 			kc7lg3C2hLJvN2t7bt6NgkN1ppVshnva3lnm42FJQRs=
-			</data>
-		</dict>
-		<key>Resources/fortressd.enc</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			Vaa2ff8/bDwWJPDJFHBqDRbFZxBvIdpwdph4X0QjLyg=
 			</data>
 		</dict>
 		<key>Resources/install.sh</key>
