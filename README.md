@@ -1,11 +1,19 @@
-# Fortress 1.4 для macOS
+# Fortress 1.4.1 для macOS
 
 Fortress управляет встроенным пакетным фильтром macOS, выбирает профиль
 защиты для каждой сети и блокирует подключения к рекламным адресам.
 
-**[Скачать Fortress 1.4 для Apple Silicon](https://github.com/TornyWither/Fortress/raw/main/Fortress.zip)** · [SHA-256](Fortress.zip.sha256)
+**[Скачать Fortress 1.4.1 для Apple Silicon](https://github.com/TornyWither/Fortress/raw/main/Fortress.zip)** · [SHA-256](Fortress.zip.sha256)
 
-macOS 13 и новее · arm64 · сборка 5 · [MIT](LICENSE)
+macOS 13 и новее · arm64 · сборка 6 · [MIT](LICENSE)
+
+## Самодиагностика в 1.4.1
+
+Обновите приложение и системную службу вместе. Проверка сверяет недоступные
+адреса с исходящими правилами блокировки pf. Если сервис отвечает хотя бы
+по одному из проверяемых IP, он доступен. Ошибка DNS или таймаут без совпадения
+с правилами дают неопределённый результат. Неизмеренные счётчики скрыты.
+Счётчик пакетов отражает все исходящие блокировки за время пробы.
 
 ## Интерфейс
 
@@ -118,7 +126,7 @@ HTTP или менять TLS. «Сжатие трафика» на этом ур
   по Unix-сокету `/Library/Application Support/Fortress/fortress.sock`
   (права 0750, root:admin, проверка `LOCAL_PEERCRED` + подпись кода
   `com.dmitry.fortress.app` через `SecCodeCheckValidity`).
-- **Демон запускается из открытого бинарника**: сборка v1.4 без шифрования,
+- **Демон запускается из открытого бинарника**: сборка v1.4.1 без шифрования,
   `Fortress.app` содержит обычные Mach-O файлы.
 
 ---
