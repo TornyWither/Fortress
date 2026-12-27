@@ -18,7 +18,7 @@
 		</data>
 		<key>Resources/install.sh</key>
 		<data>
-		hm6Gr5KIIFZki7qIYrNyX6AUv3c=
+		VkfNDp9WX4un2RHGVN3xkPjtifA=
 		</data>
 		<key>Resources/uninstall.sh</key>
 		<data>
@@ -31,10 +31,10 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			gWgRi+itZyS1wbBly3QL1slHLgs=
+			5RPefR7deHRnbseyT3/V1DaQw+I=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"8168118be8ad6724b5c1b065cb740bd6c9472e0b"</string>
+			<string>cdhash H"e513de7d1edd7874676ec7b24f7fd5d43690c3e2"</string>
 		</dict>
 		<key>Resources/AppIcon.icns</key>
 		<dict>
@@ -61,7 +61,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			ZHfz+cXKdCCrG0RUr8VmCIIJEb/P8CfgoPYGsKINlvE=
+			4iEuO//wU0+qm2m5VkEvM7WH/kMS7SMFVLBQhmGzNsQ=
 			</data>
 		</dict>
 		<key>Resources/uninstall.sh</key>

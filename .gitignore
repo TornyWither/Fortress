@@ -1,0 +1,17 @@
+.build/
+dist/
+scratch/
+.tmpbuild/
+.DS_Store
+._*
+*.xcodeproj/
+*.xcworkspace/
+source-key.txt
+encrypt_tool/
+release/
+verified/
+.env
+.env.*
+*.key
+*.p12
+*.pem

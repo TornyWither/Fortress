@@ -40,10 +40,11 @@ plutil -lint "$SRC_RES/com.dmitry.fortress.daemon.plist" >/dev/null 2>&1 || {
     echo "Ошибка: plist не проходит plutil -lint"; exit 1; }
 if [ -d "$SRC_APP" ]; then
     codesign --verify --deep --strict "$SRC_APP" 2>/dev/null || {
-        echo "Предупреждение: бандл не проходит codesign --verify, продолжаем"; }
+        echo "Ошибка проверки подписи Fortress.app"; exit 1; }
 fi
 
-TMP="$(mktemp -d)"
+TMP="$(mktemp -d)" || exit 1
+trap 'rm -rf "$TMP"' EXIT
 ERR="$TMP/bootstrap.err"
 BACKUP="$TMP/backup"
 STAGE_APP="$TMP/Fortress.app"
@@ -72,22 +73,27 @@ cleanup() {
     rm -rf "$TMP"
     echo "=== install.sh finished at $(date) with rc=$rc ==="
 }
-trap cleanup EXIT
+# До проверки копии не меняем работающую службу.
+codesign --verify --strict "$SRC_DAEMON" || { echo "Ошибка подписи fortressd"; exit 1; }
 
 mkdir -p "$BACKUP"
 
 # --- staged-копия GUI ---
 if [ -d "$SRC_APP" ]; then
     echo "Копируем исходник в staging…"
-    ditto "$SRC_APP" "$STAGE_APP"
-    chmod -R a+rX "$STAGE_APP"
+    ditto "$SRC_APP" "$STAGE_APP" || exit 1
+    chmod -R a+rX "$STAGE_APP" || exit 1
+    codesign --verify --deep --strict "$STAGE_APP" || exit 1
+    SRC_DAEMON="$STAGE_APP/Contents/MacOS/fortressd"
+    SRC_RES="$STAGE_APP/Contents/Resources"
 fi
 
 # --- backup ---
-if [ -d "$DEST_APP" ]; then ditto "$DEST_APP" "$BACKUP/Fortress.app"; fi
-if [ -f "$DAEMON_DST" ]; then cp -p "$DAEMON_DST" "$BACKUP/fortressd"; fi
-if [ -f "$PLIST_DST" ]; then cp -p "$PLIST_DST" "$BACKUP/daemon.plist"; fi
+if [ -d "$DEST_APP" ]; then ditto "$DEST_APP" "$BACKUP/Fortress.app" || exit 1; fi
+if [ -f "$DAEMON_DST" ]; then cp -p "$DAEMON_DST" "$BACKUP/fortressd" || exit 1; fi
+if [ -f "$PLIST_DST" ]; then cp -p "$PLIST_DST" "$BACKUP/daemon.plist" || exit 1; fi
 
+trap cleanup EXIT
 # --- GUI ---
 if [ -d "$STAGE_APP" ]; then
     echo "Устанавливаем приложение в ${DEST_APP}…"
